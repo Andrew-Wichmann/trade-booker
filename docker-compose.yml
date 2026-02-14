@@ -23,9 +23,9 @@ services:
       - inventory
     restart: unless-stopped
 
-  margin:
+  mantis:
     build:
-      context: ./services/margin
+      context: ./services/mantis
     ports:
       - "8001:8000"
     restart: unless-stopped
