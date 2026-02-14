@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantis — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    header h1 { font-size: 20px; color: #f0f6fc; font-weight: 600; }
+    header span { color: #8b949e; font-size: 12px; }
+    header a {
+      margin-left: auto;
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    header a:hover { text-decoration: underline; }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 480px;
+    }
+    .card h2 { font-size: 14px; color: #f0f6fc; margin-bottom: 6px; }
+    .card p  { color: #8b949e; font-size: 12px; margin-bottom: 18px; line-height: 1.6; }
+
+    button {
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      border: 1px solid #da3633;
+      background: #21262d;
+      color: #f85149;
+    }
+    button:hover { background: #da3633; color: #fff; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #result {
+      margin-top: 16px;
+      font-size: 12px;
+      min-height: 18px;
+      color: #8b949e;
+    }
+    #result.success { color: #3fb950; }
+    #result.error   { color: #f85149; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>mantis</h1>
+  <span>admin</span>
+  <a href="/">← inventory</a>
+</header>
+
+<div class="card">
+  <h2>Purge Database</h2>
+  <p>Permanently deletes all positions across all clients. This cannot be undone.</p>
+  <button id="purgeBtn" onclick="purge()">Purge All Positions</button>
+  <div id="result"></div>
+</div>
+
+<script>
+  async function purge() {
+    if (!confirm('Delete every position in the database?')) return;
+
+    const btn = document.getElementById('purgeBtn');
+    const result = document.getElementById('result');
+    btn.disabled = true;
+    result.textContent = '';
+    result.className = '';
+
+    try {
+      const res  = await fetch('/api/inventory/admin/purge', { method: 'DELETE' });
+      const data = await res.json();
+      result.textContent = `Done — ${data.deleted} position(s) deleted.`;
+      result.className = 'success';
+    } catch (e) {
+      result.textContent = 'Error: ' + e.message;
+      result.className = 'error';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
