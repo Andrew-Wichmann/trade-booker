@@ -1,7 +1,7 @@
 [project]
-name = "mantis"
+name = "Trade Booker"
 version = "0.1.0"
-description = "Add your description here"
+description = "Book trades and view margin requirements all super powered by AI"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
