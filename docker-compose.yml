@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://mantis:mantis@postgres:5432/inventory
+      DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
     depends_on:
       postgres:
         condition: service_healthy
@@ -30,18 +30,32 @@ services:
       - "8001:8000"
     restart: unless-stopped
 
+  jeeves:
+    build:
+      context: ./services/jeeves
+    ports:
+      - "8002:8000"
+    environment:
+      DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
+    volumes:
+      - ./services/jeeves/app:/service/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: mantis
-      POSTGRES_PASSWORD: mantis
-      POSTGRES_DB: inventory
+      POSTGRES_USER: tradebooker
+      POSTGRES_PASSWORD: tradebooker
+      POSTGRES_DB: tradebooker
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mantis -d inventory"]
+      test: ["CMD-SHELL", "pg_isready -U tradebooker -d tradebooker"]
       interval: 5s
       timeout: 5s
       retries: 5
