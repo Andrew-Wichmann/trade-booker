@@ -37,12 +37,53 @@ services:
       - "8002:8000"
     environment:
       DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
+      PREFECT_API_URL: http://prefect:4200/api
     volumes:
-      - ./services/jeeves/app:/service/app:ro
+      - ./services/jeeves/:/service/:ro
+      - ./prefect_storage/:/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      prefect:
+        condition: service_started
+    restart: unless-stopped
+
+  jeeves-worker:
+    build:
+      context: ./services/jeeves
+    environment:
+      DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
+      PREFECT_API_URL: http://prefect:4200/api
+      PREFECT_LOCAL_STORAGE_PATH: /storage
+    volumes:
+      - ./services/jeeves/:/service/:ro
+      - ./prefect_storage/:/storage
+    entrypoint: ["sh", "/service/worker-start.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      prefect:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prefect:
+    image: prefecthq/prefect:3-latest
+    ports:
+      - "4200:4200"
+    environment:
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://tradebooker:tradebooker@postgres:5432/tradebooker
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+    entrypoint: ["prefect", "server", "start"]
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "PREFECT_API_URL=http://localhost:4200 prefect api GET /api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 
   postgres:
     image: postgres:17-alpine

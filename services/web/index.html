@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mantis — Inventory</title>
+  <title>Tradebooker</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -144,6 +144,55 @@
     .margin-banner .amount.positive { color: #3fb950; }
     .margin-banner .amount.negative { color: #f85149; }
 
+    .chat-section {
+      margin-top: 24px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .chat-section h2 {
+      font-size: 13px;
+      color: #f0f6fc;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-row input {
+      flex: 1;
+    }
+    .chat-messages {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      padding: 10px 14px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .chat-msg.user {
+      background: #1f6feb;
+      color: #fff;
+      align-self: flex-end;
+      max-width: 80%;
+    }
+    .chat-msg.assistant {
+      background: #21262d;
+      color: #c9d1d9;
+      align-self: flex-start;
+      max-width: 90%;
+    }
+    .chat-msg.loading {
+      color: #484f58;
+      font-style: italic;
+    }
+
     #status {
       margin-top: 16px;
       min-height: 20px;
@@ -156,7 +205,7 @@
 <body>
 
 <header>
-  <h1>mantis</h1>
+  <h1>Tradebooker</h1>
   <span>inventory</span>
   <a href="/admin">admin →</a>
 </header>
@@ -186,6 +235,15 @@
     <tr><td colspan="7" class="empty">Select a client and load positions.</td></tr>
   </tbody>
 </table>
+
+<div class="chat-section">
+  <h2>Ask Jeeves</h2>
+  <div class="chat-input-row">
+    <input id="chatInput" placeholder="e.g. Explain my margin..." onkeydown="if(event.key==='Enter') sendChat()" />
+    <button class="btn-primary" onclick="sendChat()">Send</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+</div>
 
 <div id="status"></div>
 
@@ -323,6 +381,49 @@
           <td style="color:#484f58">${new Date(p.booked_at).toLocaleString()}</td>
         </tr>`).join('');
     }
+  }
+
+  let conversationId = null;
+
+  async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+
+    appendChat('user', msg);
+    const loadingEl = appendChat('assistant loading', 'Thinking...');
+
+    try {
+      const body = {
+        client_id: "1",
+        message: msg,
+      };
+      if (conversationId) body.conversation_id = conversationId;
+
+      const res = await fetch('/api/jeeves/explain', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(body),
+      });
+      const data = await res.json();
+      conversationId = data.conversation_id;
+      loadingEl.textContent = data.message;
+      loadingEl.className = 'chat-msg assistant';
+    } catch (e) {
+      loadingEl.textContent = 'Error: ' + e.message;
+      loadingEl.className = 'chat-msg assistant';
+    }
+  }
+
+  function appendChat(cls, text) {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + cls;
+    div.textContent = text;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return div;
   }
 
   loadPositions();

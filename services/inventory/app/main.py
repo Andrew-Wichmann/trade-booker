@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Mantis Inventory Service",
+    title="Tradebooker - Inventory Service",
     description="Manages client financial instrument positions",
     version="0.1.0",
     lifespan=lifespan,

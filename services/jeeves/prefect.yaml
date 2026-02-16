@@ -1,0 +1,8 @@
+deployments:
+  - name: explain-flow
+    entrypoint: flows/explain_flow.py:explain_flow
+    work_pool:
+      name: jeeves-pool
+      job_variables:
+        env:
+          PYTHONPATH: /service

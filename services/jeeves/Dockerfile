@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ ./app/
 
-CMD "uvicorn" "app.main:app" "--port" "8000" "--host" "0.0.0.0" "--reload"
+CMD ["uvicorn", "app.main:app", "--port", "8000", "--host", "0.0.0.0", "--reload"]

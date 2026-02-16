@@ -10,7 +10,7 @@ class ChatHistory(Base):
     __tablename__ = "chat_history"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, nullable=False)
+    client_id = Column(Integer, nullable=False)
     conversation_id = Column(Integer, nullable=False)
     message = Column(JSONB, nullable=False)
     timestamp = Column(DateTime, nullable=False, default=lambda: datetime.datetime.now(tz=datetime.UTC))
