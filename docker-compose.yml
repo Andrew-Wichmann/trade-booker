@@ -51,14 +51,15 @@ services:
   jeeves-worker:
     build:
       context: ./services/jeeves
+      dockerfile: Dockerfile.worker
     environment:
       DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
       PREFECT_API_URL: http://prefect:4200/api
       PREFECT_LOCAL_STORAGE_PATH: /storage
+      ANTHROPIC_API_KEY: $ANTHROPIC_API_KEY
     volumes:
       - ./services/jeeves/:/service/:ro
       - ./prefect_storage/:/storage
-    entrypoint: ["sh", "/service/worker-start.sh"]
     depends_on:
       postgres:
         condition: service_healthy

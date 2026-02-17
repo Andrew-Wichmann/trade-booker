@@ -12,11 +12,17 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
 
-app = FastAPI(description="Jeeves is a chat app that helps clients understand their margin requirements", lifespan=lifespan)
+
+app = FastAPI(
+    description="Jeeves is a chat app that helps clients understand their margin requirements",
+    lifespan=lifespan,
+)
+
 
 @app.get("/healthcheck")
 def healthcheck():
     return {"hello": "world"}
+
 
 @app.post("/explain")
 async def explain(request: ExplainRequest):
@@ -25,7 +31,16 @@ async def explain(request: ExplainRequest):
     else:
         print("NEED TO FIGURE OUT HOW TO START A CONVERSATION. ISN'T THAT THE TRUTH?!")
         conversation_id = 1234
-    flow_run = await arun_deployment(name="explain-flow/explain-flow", parameters={"req": AgentExplainRequest(client_id=request.client_id, conversation_id=conversation_id, message=request.message)})
+    flow_run = await arun_deployment(
+        name="explain-flow/explain-flow",
+        parameters={
+            "req": AgentExplainRequest(
+                client_id=request.client_id,
+                conversation_id=conversation_id,
+                message=request.message,
+            )
+        },
+    )
     if flow_run is None or flow_run.state is None:
         return {"oh": "shit"}
     result: AgentExplainResponse = await flow_run.state.aresult()

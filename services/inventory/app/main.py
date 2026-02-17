@@ -48,7 +48,9 @@ def book_position(request: BookRequest, db: Session = Depends(get_db)):
 def get_positions(
     client_id: str,
     db: Session = Depends(get_db),
-    rollup: bool = Query(default=False, description="Aggregate net quantity per symbol"),
+    rollup: bool = Query(
+        default=False, description="Aggregate net quantity per symbol"
+    ),
 ):
     """Return positions for a client. Use ?rollup=true for net quantities per symbol."""
     if rollup:

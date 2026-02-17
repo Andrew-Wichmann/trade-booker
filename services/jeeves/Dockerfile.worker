@@ -1,0 +1,11 @@
+FROM python:3.13-slim
+
+WORKDIR /service
+
+COPY requirements-worker.txt .
+RUN pip install --no-cache-dir -r requirements-worker.txt
+
+COPY flows/ ./flows/
+COPY worker-start.sh .
+
+ENTRYPOINT ["sh", "worker-start.sh"]

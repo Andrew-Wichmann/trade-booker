@@ -9,9 +9,15 @@ from app.models import InstrumentType
 
 class BookRequest(BaseModel):
     client_id: str = Field(..., description="Unique identifier for the client")
-    instrument_type: InstrumentType = Field(..., description="Type of financial instrument")
-    symbol: str = Field(..., description="Instrument symbol/ticker (e.g. AAPL, BTC-PERP, ESZ4)")
-    quantity: Decimal = Field(..., description="Number of units (negative for short positions)")
+    instrument_type: InstrumentType = Field(
+        ..., description="Type of financial instrument"
+    )
+    symbol: str = Field(
+        ..., description="Instrument symbol/ticker (e.g. AAPL, BTC-PERP, ESZ4)"
+    )
+    quantity: Decimal = Field(
+        ..., description="Number of units (negative for short positions)"
+    )
     details: dict[str, Any] | None = Field(
         default=None,
         description="Instrument-specific metadata (e.g. strike, expiry, put_call for options)",

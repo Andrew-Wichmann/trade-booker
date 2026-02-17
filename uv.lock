@@ -2244,6 +2244,11 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b2/89/e57af77c43a0c30b8e47eec96191e548b034ce308981872a1f2f9abef644/pydantic_ai-1.59.0-py3-none-any.whl", hash = "sha256:4a415e460e02d5dbeb2b93c5022f1251ec5a7c68d01784fd68e5b6bf36eecabb", size = 7221, upload-time = "2026-02-14T00:27:04.346Z" },
 ]
 
+[package.optional-dependencies]
+prefect = [
+    { name = "pydantic-ai-slim", extra = ["prefect"] },
+]
+
 [[package]]
 name = "pydantic-ai-slim"
 version = "1.59.0"
@@ -2309,6 +2314,9 @@ mistral = [
 openai = [
     { name = "openai" },
     { name = "tiktoken" },
+]
+prefect = [
+    { name = "prefect" },
 ]
 retries = [
     { name = "tenacity" },
@@ -3161,7 +3169,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "prefect" },
-    { name = "pydantic-ai" },
+    { name = "pydantic-ai", extra = ["prefect"] },
     { name = "sqlalchemy" },
 ]
 
@@ -3169,7 +3177,7 @@ dependencies = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.129.0" },
     { name = "prefect", specifier = "==3.6.13" },
-    { name = "pydantic-ai", specifier = ">=1.59.0" },
+    { name = "pydantic-ai", extras = ["prefect"], specifier = ">=1.59.0" },
     { name = "sqlalchemy", specifier = ">=2.0.46" },
 ]
 
