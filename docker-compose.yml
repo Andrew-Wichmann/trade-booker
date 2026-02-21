@@ -1,7 +1,8 @@
 services:
   inventory:
     build:
-      context: ./services/inventory
+      context: .
+      dockerfile: ./services/inventory/Dockerfile
     ports:
       - "8000:8000"
     environment:
@@ -25,7 +26,8 @@ services:
 
   mantis:
     build:
-      context: ./services/mantis
+      context: .
+      dockerfile: ./services/mantis/Dockerfile
     ports:
       - "8001:8000"
     restart: unless-stopped
@@ -50,13 +52,15 @@ services:
 
   jeeves-worker:
     build:
-      context: ./services/jeeves
-      dockerfile: Dockerfile.worker
+      context: .
+      dockerfile: ./services/jeeves/Dockerfile.worker
     environment:
       DATABASE_URL: postgresql://tradebooker:tradebooker@postgres:5432/tradebooker
       PREFECT_API_URL: http://prefect:4200/api
       PREFECT_LOCAL_STORAGE_PATH: /storage
       ANTHROPIC_API_KEY: $ANTHROPIC_API_KEY
+      INVENTORY_API_URL: http://inventory:8000/
+      MANTIS_API_URL: http://mantis:8000/
     volumes:
       - ./services/jeeves/:/service/:ro
       - ./prefect_storage/:/storage

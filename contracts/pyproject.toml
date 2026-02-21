@@ -1,0 +1,9 @@
+[project]
+name = "tradebooker-contracts"
+version = "0.1.0"
+description = "pydantic contracts used to establish contracts between services"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.12.5",
+]

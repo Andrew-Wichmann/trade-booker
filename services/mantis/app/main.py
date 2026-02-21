@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.schemas import MarginRequest, MarginResponse
+from tradebooker_contracts.mantis.schemas import MarginRequest, MarginResponse
 
 app = FastAPI(
     title="Mantis",

@@ -2,6 +2,12 @@ version = 1
 revision = 2
 requires-python = ">=3.13"
 
+[manifest]
+members = [
+    "trade-booker",
+    "tradebooker-contracts",
+]
+
 [[package]]
 name = "ag-ui-protocol"
 version = "0.1.11"
@@ -3180,6 +3186,17 @@ requires-dist = [
     { name = "pydantic-ai", extras = ["prefect"], specifier = ">=1.59.0" },
     { name = "sqlalchemy", specifier = ">=2.0.46" },
 ]
+
+[[package]]
+name = "tradebooker-contracts"
+version = "0.1.0"
+source = { virtual = "contracts" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.12.5" }]
 
 [[package]]
 name = "typer"

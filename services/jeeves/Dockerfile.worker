@@ -2,10 +2,12 @@ FROM python:3.13-slim
 
 WORKDIR /service
 
-COPY requirements-worker.txt .
+COPY ./services/jeeves/requirements-worker.txt .
+COPY ./contracts ./contracts
 RUN pip install --no-cache-dir -r requirements-worker.txt
+RUN pip install ./contracts
 
-COPY flows/ ./flows/
-COPY worker-start.sh .
+COPY ./services/jeeves/flows/ ./flows/
+COPY ./services/jeeves/worker-start.sh .
 
 ENTRYPOINT ["sh", "worker-start.sh"]

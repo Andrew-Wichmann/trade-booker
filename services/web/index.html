@@ -396,7 +396,7 @@
 
     try {
       const body = {
-        client_id: "1",
+        client_id: clientId(),
         message: msg,
       };
       if (conversationId) body.conversation_id = conversationId;

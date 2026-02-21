@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.models import InstrumentType
+from tradebooker_contracts.inventory.instrument_type import InstrumentType
 
 
 class BookRequest(BaseModel):
@@ -30,11 +30,6 @@ class RolledUpPosition(BaseModel):
     net_quantity: Decimal
 
 
-class PositionsResponse(BaseModel):
-    client_id: str
-    positions: list["BookResponse"] | list[RolledUpPosition]
-
-
 class BookResponse(BaseModel):
     id: int
     client_id: str
@@ -45,3 +40,8 @@ class BookResponse(BaseModel):
     booked_at: datetime
 
     model_config = {"from_attributes": True}
+
+class PositionsResponse(BaseModel):
+    client_id: str
+    positions: list[BookResponse] | list[RolledUpPosition]
+

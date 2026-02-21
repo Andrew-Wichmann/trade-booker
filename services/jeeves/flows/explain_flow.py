@@ -3,10 +3,14 @@ from dataclasses import dataclass
 import random
 from prefect import flow
 from prefect.logging import get_run_logger
+from pydantic_ai.tools import AgentDepsT
 from flows.models.explain_flow import AgentExplainRequest, AgentExplainResponse
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.durable_exec.prefect import PrefectAgent
 from pydantic import BaseModel
+from tradebooker_contracts.inventory.schemas import BookResponse
+from flows.clients.inventory import get_client_book
+from flows.clients import mantis
 
 
 class BookedTrade(BaseModel):
@@ -19,7 +23,7 @@ class Deps:
     client_id: str
 
 
-MODEL = "anthropic:claude-3-5-haiku-latest"
+MODEL = "anthropic:claude-haiku-4-5"
 agent = Agent(
     model=MODEL,
     instructions="You are an agent responsible for explaining the margin requirements for prime customers of a large financial institution",
@@ -27,38 +31,28 @@ agent = Agent(
     deps_type=Deps
 )
 
-
 @agent.tool
-def get_requirement(ctx: RunContext[Deps]) -> int:
-    """I think this provides context to the agent about what this tool does... Not sure though..."""
-    return random.randrange(100_000, 100_000_000)
-
-
-@agent.tool
-def get_recently_booked_trades(ctx: RunContext[Deps]) -> list[BookedTrade]:
+def get_recently_booked_trades(ctx: RunContext[Deps]) -> list[BookResponse]:
     """Return the clients recently booked trades"""
     logger = get_run_logger()
     logger.info(f"Retrieving recently booked trades for client {ctx.deps.client_id}")
-    return [
-        BookedTrade(
-            symbol=random.choice(["APPL", "TSLA", "GOOG"]),
-            quantity=float(random.randint(1, 10_0000)),
-            timestamp=datetime.datetime.now(),
-        )
-        for _ in range(10)
-    ]
+    return get_client_book(client_id=ctx.deps.client_id)
 
-@agent.tool_plain
-def calculate_margin(trades: list[BookedTrade]) -> int:
+@agent.tool
+def calculate_margin(ctx: RunContext[Deps], trades: list[BookedTrade]) -> float:
     """Calculate the margin requirement for the given trades"""
     logger = get_run_logger()
-    logger.info(f"Calculating margin for trades {trades}")
-    return random.randrange(100_000, 50_000_000)
+    if ctx.metadata is None:
+        ctx.metadata = {}
+    ctx.metadata['mantis'] = {"trades": trades}
+    logger.info(f"Calculating margin for client {ctx.deps.client_id}")
+    return sum(mantis.calculate_margin(symbol=trade.symbol, quantity=trade.quantity).finalMarginAmount for trade in trades)
 
 @flow(persist_result=True)
 async def explain_flow(req: AgentExplainRequest):
     logger = get_run_logger()
-    run = await PrefectAgent(agent).run(req.message, output_type=str, deps=Deps(client_id=req.client_id))
+    run = await PrefectAgent(agent).run(req.message, output_type=str, deps=Deps(client_id=req.client_id), metadata={})
+    logger.info(f"Finished {run.metadata}")
 
     resp = AgentExplainResponse(
         conversation_id=req.conversation_id,

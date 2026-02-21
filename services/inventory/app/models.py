@@ -1,22 +1,14 @@
-import enum
-from datetime import datetime
+import datetime
 
 from sqlalchemy import Column, DateTime, Enum, Integer, Numeric, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase
 
+from tradebooker_contracts.inventory.instrument_type import InstrumentType
 
 class Base(DeclarativeBase):
     pass
 
-
-class InstrumentType(str, enum.Enum):
-    STOCK = "stock"
-    BOND = "bond"
-    OPTION = "option"
-    FUTURE = "future"
-    COMMODITY_FUTURE = "commodity_future"
-    CRYPTO_FUTURE = "crypto_future"
 
 
 class Position(Base):
@@ -29,4 +21,4 @@ class Position(Base):
     quantity = Column(Numeric(precision=28, scale=8), nullable=False)
     # Instrument-specific metadata (strike, expiry, put/call, etc.)
     details = Column(JSONB, nullable=True)
-    booked_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    booked_at = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc), nullable=False)
