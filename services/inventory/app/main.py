@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.database import engine, get_db
 from app.models import Base, Position
-from tradebooker_contracts.inventory.schemas import BookRequest, BookResponse, PositionsResponse, RolledUpPosition
+from tradebooker_contracts.inventory.schemas import (
+    BookRequest,
+    BookResponse,
+    PositionsResponse,
+    RolledUpPosition,
+)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

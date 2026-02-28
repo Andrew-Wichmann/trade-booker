@@ -26,17 +26,12 @@ def healthcheck():
 
 @app.post("/explain")
 async def explain(request: ExplainRequest):
-    if request.conversation_id:
-        conversation_id = request.conversation_id
-    else:
-        print("NEED TO FIGURE OUT HOW TO START A CONVERSATION. ISN'T THAT THE TRUTH?!")
-        conversation_id = 1234
     flow_run = await arun_deployment(
         name="explain-flow/explain-flow",
         parameters={
             "req": AgentExplainRequest(
                 client_id=request.client_id,
-                conversation_id=conversation_id,
+                conversation_id=request.conversation_id,
                 message=request.message,
             )
         },
@@ -46,4 +41,6 @@ async def explain(request: ExplainRequest):
     result: AgentExplainResponse = await flow_run.state.aresult()
     print(f"TOKENS USED!? {result.tokens_used}")
 
-    return ExplainResponse(message=result.message, conversation_id=conversation_id)
+    return ExplainResponse(
+        message=result.message, conversation_id=result.conversation_id
+    )

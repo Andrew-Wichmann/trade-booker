@@ -216,7 +216,7 @@
 </div>
 
 <div class="toolbar">
-  <select id="clientSelect" onchange="loadPositions()">
+  <select id="clientSelect" onchange="conversationId = null; document.getElementById('chatMessages').innerHTML = ''; loadPositions()">
     <option value="client-001">client-001</option>
     <option value="client-002">client-002</option>
     <option value="client-003">client-003</option>

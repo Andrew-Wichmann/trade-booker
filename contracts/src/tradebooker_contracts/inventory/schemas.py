@@ -41,7 +41,7 @@ class BookResponse(BaseModel):
 
     model_config = {"from_attributes": True}
 
+
 class PositionsResponse(BaseModel):
     client_id: str
     positions: list[BookResponse] | list[RolledUpPosition]
-

@@ -1,5 +1,6 @@
 import enum
 
+
 class InstrumentType(str, enum.Enum):
     STOCK = "stock"
     BOND = "bond"
@@ -7,5 +8,3 @@ class InstrumentType(str, enum.Enum):
     FUTURE = "future"
     COMMODITY_FUTURE = "commodity_future"
     CRYPTO_FUTURE = "crypto_future"
-
-
